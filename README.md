@@ -1,46 +1,128 @@
-# ReadTrack
+# ReadTrack: Book Tracking and Recommendation Web App
 
-ReadTrack is a personal book-tracking app with a Node/Express backend and a React frontend. This repository contains both `backend` and `frontend` folders.
+ReadTrack is a full-stack MERN app (MongoDB, Express, React, Node.js) for tracking what you read, discovering books and sharing reviews. Readers keep personal shelves, rate and review books, and get recommendations based on their favourite genres. Admins manage the catalogue and users.
 
 ## Features
-- User auth (register, login)
-- Book listing and details
-- Reviews and ratings
-- Personal shelves / reading lists
-- Admin pages for managing books and users
 
-## Quick start
+**Readers**
+- Register and log in with JWT authentication
+- Email verification, plus password reset with emailed codes
+- Search by title or author, filter by genre, sort the catalogue, and open detailed book pages
+- Rate and review books, and like other readers' reviews
+- Personal shelves and reading lists
+- Personalised recommendations from your favourite genres, and "similar books" on every book page
+- Profile page with editable details
 
-Prerequisites: Node.js (16+), npm or yarn, MongoDB (or a MongoDB cloud URI).
+**Admins**
+- Create, edit and delete books
+- View and remove users
+- One-command script to create the first admin account
 
-1. Backend
+## Tech stack
 
-```bash
-cd backend
-npm install
-# create a .env with MONGO_URI, JWT_SECRET, and any email settings
-npm start
+| Layer | Technology |
+|---|---|
+| Frontend | React (Create React App), React Router, Context API, Axios |
+| Backend | Node.js, Express |
+| Database | MongoDB with Mongoose |
+| Auth | JSON Web Tokens, bcrypt |
+| Email | SMTP via Nodemailer |
+
+## Project structure
+
+```
+ReadTrack/
+├── backend/
+│   ├── server.js
+│   └── src/
+│       ├── config/        MongoDB connection
+│       ├── controllers/   auth, books, reviews, shelves, users
+│       ├── middleware/    JWT auth and admin guards
+│       ├── models/        User, Book, Review, ReadingList
+│       ├── routes/
+│       ├── scripts/       createAdmin.js
+│       └── utils/         token generation, email sending
+├── frontend/
+│   └── src/
+│       ├── api/           Axios client
+│       ├── components/    Navbar, PrivateRoute, star rating, password rules
+│       ├── context/       AuthContext
+│       └── pages/         Home, Books, Book details, My Shelves, Profile, Admin pages
+└── package.json           runs backend and frontend together
 ```
 
-2. Frontend
+## Getting started
+
+### Prerequisites
+- Node.js 16 or newer
+- MongoDB running locally, or a MongoDB Atlas connection string
+- SMTP credentials if you want verification and reset emails to send
+
+### 1. Install
 
 ```bash
-cd frontend
-npm install
-npm start
+npm install                     # root: installs the tool that runs both apps together
+npm install --prefix backend
+npm install --prefix frontend
 ```
 
-Open the frontend at http://localhost:3000 and the backend at the port configured in `backend` (commonly 5000).
+### 2. Configure the backend
 
-## Environment variables
-Create a `.env` file in `backend` with at least:
+Create `backend/.env`:
 
-- `MONGO_URI` — MongoDB connection string
-- `JWT_SECRET` — secret for signing tokens
-- (optional) email provider credentials for user emails
+```
+PORT=5000
+MONGO_URI=mongodb://127.0.0.1:27017/readtrack
+JWT_SECRET=replace-with-a-long-random-string
 
-## Contributing
-- Fork, create a feature branch, open a pull request.
+# Email (verification and password reset)
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_USER=
+SMTP_PASS=
+SMTP_FROM=
 
-## License
-This project does not include a license file. Add a license if you plan to open-source it.
+# Used by the create-admin script
+ADMIN_NAME=Admin
+ADMIN_EMAIL=
+ADMIN_PASSWORD=
+```
+
+### 3. Create an admin account (optional)
+
+```bash
+npm run create-admin --prefix backend
+```
+
+### 4. Run
+
+```bash
+npm run dev
+```
+
+This starts the API on `http://localhost:5000` and the React app on `http://localhost:3000`. You can also run them separately with `npm run dev --prefix backend` and `npm start --prefix frontend`.
+
+The frontend expects the API at `http://localhost:5000` (set in `frontend/src/api/apiClient.js`).
+
+## API overview
+
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | `/api/auth/register`, `/api/auth/login` | Public |
+| POST | `/api/auth/verify-email`, `/api/auth/resend-verification` | Public |
+| POST | `/api/auth/forgot-password`, `/api/auth/verify-reset-code`, `/api/auth/reset-password` | Public |
+| GET / PUT | `/api/auth/me` | Logged in |
+| GET | `/api/books`, `/api/books/genres`, `/api/books/:id`, `/api/books/:id/similar` | Public |
+| GET | `/api/books/me/recommended` | Logged in |
+| POST / PUT / DELETE | `/api/books`, `/api/books/:id` | Admin |
+| GET | `/api/reviews/book/:bookId` | Public |
+| POST | `/api/reviews/book/:bookId`, `/api/reviews/:reviewId/like` | Logged in |
+| DELETE | `/api/reviews/:reviewId` | Logged in |
+| GET | `/api/shelves/my` | Logged in |
+| POST / DELETE | `/api/shelves/:bookId` | Logged in |
+| GET / DELETE | `/api/users`, `/api/users/:id` | Admin |
+
+## Author
+
+**Safiur Rahman Safi**, BSc in Computer Science and Engineering, BRAC University
+GitHub: [@CaptainSafi](https://github.com/CaptainSafi)
